@@ -32,6 +32,8 @@ Universal floor (applies to every branch):
 | **UI Step 3 — Adversarial Sidecar Loop (runs alongside Step 2)** | Spawn separate adversarial subagent: [design/qa-uat-and-details.md](design/qa-uat-and-details.md) (iterate fixes until `PASS`) | [design/review-and-steer.md](design/review-and-steer.md) |
 | Critique, steer (`bolder`/`quieter`/`distill`), or add delight | [design/review-and-steer.md](design/review-and-steer.md) | [design/core-craft.md](design/core-craft.md) |
 
+**Studio Mode (high-stakes writing, pitches, posters, UI, or when asked):** Run each matching `.md` branch as its own isolated subagent in a **Creator <-> Blind Critic** break-and-rebuild loop (`core-unslop.md` for writing; `review-and-steer.md` + `qa-uat-and-details.md` for design — critic gets output + facts only, zero rationale; max 2 writing / 3 UI rounds). Routine tasks stay single-agent.
+
 ## Exit bar
 
 - **Writing:** Every claim has a real fact or `[NEED: ...]`; zero banned structural tells; read aloud in the writer's register; return only the finished deliverable unless review/annotations were requested.

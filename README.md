@@ -29,6 +29,8 @@ Prefer copying it yourself? Clone the repo and drop `skills/personality/` into y
 
 **Writing stays light and sounds like a person.** Ask for an email and the agent loads `SKILL.md` plus `writing/emails-and-dms.md` (76 lines total, zero UI bloat). Ask for a post and it checks the platform and format first so you do not get a 600-word essay when you wanted a tight X post with a visual. Ask it to shorten text or write a tagline and it cuts filler instead of replacing words with arrows, middle dots, or broken stats like `80-90 work`.
 
+**Every `.md` branch can also run as its own agent (Studio Mode).** On routine tasks, one agent loads one file and ships fast. On high-stakes pitches, public posts, posters, or UI screens, spawn each matching branch as its own isolated subagent in a Creator and Blind Critic loop (the critic gets only the output and facts, never the creator's rationale) so weak ideas get broken and rebuilt before you ever see them.
+
 **UI work stops rushing straight into code.** Instead of one context guessing what you meant and praising its own output, `personality` splits design into three calm steps:
 
 <p align="center">
