@@ -13,8 +13,10 @@ I audited my own global skills folder and found 55% to 75% rule overlap across t
 Works with Claude Code, OpenCode, Antigravity, Cursor, and Codex:
 
 ```bash
-npx skills add Pratham-Solanki911/personality-skill --skill personality
+npx skills add Pratham-Solanki911/personality-skill --skill personality -g -a '*'
 ```
+
+That installs globally across every supported agent. To pick specific ones, swap `-a '*'` for `-a claude-code cursor codex`.
 
 Prefer copying it yourself? Clone the repo and drop `skills/personality/` into your skills folder:
 

@@ -5,8 +5,9 @@ Synthesized from `vercel-labs/web-interface-guidelines`, `jakubkrehel/skills` (`
 ## MANDATORY SIDECAR LOOP (For Main Agent & Adversarial Subagent)
 
 1. **Always run as a separate adversarial subagent alongside UI building.** Never let the builder self-grade its own UI. As soon as a UI screen, flow, or component is built/edited, the main agent MUST deploy a **separate subagent** (fresh context, adversarial reviewer stance: *assume it is broken until proven otherwise*) running this file.
-2. **Builder <-> Adversarial Sidecar Feedback Loop:**
-   - **Builder** ships UI slice -> **Sidecar** inspects live render, DOM, console/network, and code against Sections 1–5 below -> emits strict **`PASS` or `FAIL`** with `file:line` + screenshot/repro evidence.
+2. **Builder <-> Adversarial Sidecar Feedback Loop (Blind Critic):**
+   - **Builder** ships UI slice -> passes rendered URLs, screenshots, and measurements to **Sidecar** **without the builder's design rationale** (withholding excuses prevents the critic from rationalizing flaws).
+   - **Sidecar** inspects live render, DOM, console/network, and code against Sections 1–5 below -> emits strict **`PASS` or `FAIL`** with `file:line` + screenshot/repro evidence.
    - On **`FAIL`** (any auto-HIGH trigger, broken UAT step, or forgotten micro-detail): **Builder** fixes all findings in one batch and re-submits to the **same Sidecar** for re-verification.
    - Repeat until **`PASS`** (circuit breaker: after **3 failed rounds** on the same issue, stop and surface the blocker + evidence to the user).
 3. **Never commit QA/UAT artifacts** (screenshots, temp reports, `.design-docs/`) to git unless explicitly asked.
