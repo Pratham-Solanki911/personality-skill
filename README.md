@@ -1,23 +1,24 @@
-# Personality Skill
+# Personality
 
-A sparse, partitioned `SKILL.md` system for AI coding agents covering human writing, persuasion, posters, and a 3-stage UI design pipeline.
+A partitioned `SKILL.md` for AI coding agents covering writing, persuasion, posters, and UI design.
 
-Most agent skill setups fail for two reasons: overlapping skills contradict each other in context, and giant 400-line instruction files burn tokens on rules the current task never uses. `personality` replaces overlapping writing and UI skills with one **38-line router** (`SKILL.md`) that loads only the single **31 to 57 line branch file** needed for the task in front of the agent.
+I built this after auditing my own global skills folder and finding 55% to 75% rule overlap across the writing and UI skills I had collected. Two UI skills gave opposite instructions inside the same session, and stacking 400 lines of rules into every prompt made the agent skim past the constraints I cared about.
 
-## Why It Exists
+Instead of keeping ten overlapping skills loaded, `personality` uses a 38-line router (`SKILL.md`). Each task loads one small branch file (31 to 57 lines) and leaves the rest untouched.
 
-- **Low context load per task:** Drafting an email loads `SKILL.md` (38 lines) + `writing/emails-and-dms.md` (38 lines) = **76 lines total**, with zero frontend or essay bloat in the prompt.
-- **No AI writing tells or lossy compression:** Blocks structural tells, second-generation tells, symbol-shorthand slop (`->`, `•`), and unit amputation (`80-90% of the work`, never `80-90 work`).
-- **3-stage UI pipeline with isolated subagents:** Enforces a dedicated pre-code Design Philosophy & User Journey subagent before any UI code (even on half-baked apps) and a separate adversarial QA/UAT sidecar subagent that loops against the builder until every scroll, resize, button, and UAT check passes.
-- **Local planning docs stay untracked:** Generated `.design-docs/` and temporary QA/UAT reports are never committed to git unless you explicitly ask.
+## How it works
 
-## Architecture
+Writing an email loads `SKILL.md` and `writing/emails-and-dms.md`. That is 76 lines total, with zero frontend or essay rules sitting in your context window.
+
+When you ask the agent to shorten text or write a tagline, it cuts repeated ideas instead of swapping English for arrows and middle dots or dropping units beside numbers (`80-90% of the work`, never `80-90 work`).
+
+UI work runs in three stages instead of letting one model rush straight to code and grade its own output. First, a separate subagent inspects existing code (even on a half-baked app), asks intention-check questions, and writes local `.design-docs/` for your approval. Once you approve them, the builder implements the UI. Alongside it, a separate adversarial QA subagent attacks scrollbars, resize breakpoints, 200% zoom, button wrapping, hit areas, and UAT flows in a fix loop until it signs off. Local `.design-docs/` and QA reports stay untracked and are never committed to git unless you ask.
 
 ```mermaid
 flowchart LR
-    ROUTER["SKILL.md (38L Router + Universal Floor)"]
+    ROUTER["SKILL.md (38 lines)"]
 
-    subgraph WRITING["writing/ (Load 1 Branch)"]
+    subgraph WRITING["writing/ (load 1 file)"]
         W1["emails-and-dms.md (38L)"]
         W2["posts-and-essays.md (38L)"]
         W3["web-and-ux-copy.md (38L)"]
@@ -26,10 +27,10 @@ flowchart LR
         W6["agent-docs.md (40L)"]
     end
 
-    subgraph DESIGN["design/ (3-Stage UI Pipeline + Visuals)"]
-        D1["Step 1 Subagent: philosophy-and-journey.md (55L)"]
-        D2["Step 2 Builder: core-craft.md (40L) + page-and-app-patterns.md (41L)"]
-        D3["Step 3 Adversarial Sidecar: qa-uat-and-details.md (53L)"]
+    subgraph DESIGN["design/ (3-stage UI pipeline)"]
+        D1["Step 1 subagent: philosophy-and-journey.md (55L)"]
+        D2["Step 2 builder: core-craft.md (40L) + page-and-app-patterns.md (41L)"]
+        D3["Step 3 adversarial sidecar: qa-uat-and-details.md (53L)"]
         D4["review-and-steer.md (39L)"]
         D5["posters-and-visuals.md (36L)"]
         D1 --> D2
@@ -42,49 +43,45 @@ flowchart LR
 
 ## Install
 
-### Option 1: Skills CLI (Claude Code, Cursor, Codex, OpenCode, Antigravity)
+Using the open skills CLI (works with Claude Code, Cursor, Codex, OpenCode, and Antigravity):
 
 ```bash
 npx skills add Pratham-Solanki911/personality-skill --skill personality
 ```
 
-### Option 2: Manual Copy
+Or clone the repo and copy `skills/personality/` into your agent's skills directory:
 
-Clone the repo and copy `skills/personality/` into your agent's global skills directory:
-
-| Agent / Tool | Destination Path |
+| Tool | Destination |
 |---|---|
-| **Claude Code** | `~/.claude/skills/personality/` |
-| **OpenCode** | `~/.config/opencode/skills/personality/` |
-| **Antigravity / Gemini** | `~/.gemini/config/skills/personality/` |
-| **Project-local (any agent)** | `.agents/skills/personality/` |
+| Claude Code | `~/.claude/skills/personality/` |
+| OpenCode | `~/.config/opencode/skills/personality/` |
+| Antigravity / Gemini | `~/.gemini/config/skills/personality/` |
+| Project-local (any agent) | `.agents/skills/personality/` |
 
-## What's Inside (`skills/personality/`)
+## File map
 
-| File | Lines | Purpose |
+| File | Lines | What it covers |
 |---|---:|---|
-| [SKILL.md](skills/personality/SKILL.md) | 38 | Universal 5-rule floor (truth, input mode, quote/injection protection, fact-based rewrites, lossless compression) + task router |
-| **Writing** | | |
-| [writing/emails-and-dms.md](skills/personality/writing/emails-and-dms.md) | 38 | Cold outreach, DMs, follow-ups, and in-thread replies (subject front-loading, 2-sentence paragraphs, metric-task pairing, single ask) |
-| [writing/posts-and-essays.md](skills/personality/writing/posts-and-essays.md) | 38 | Mandatory platform + format ask gate, attention-span fold budgets, 2-line hook psychology, zero bro-etry slop |
-| [writing/web-and-ux-copy.md](skills/personality/writing/web-and-ux-copy.md) | 38 | 3-question gate, swap test, claim substantiation with `[NEED: ...]` unlocks, button/error/data microcopy, Seven Sweeps |
-| [writing/persuasion-and-rhetoric.md](skills/personality/writing/persuasion-and-rhetoric.md) | 31 | High-stakes pitches, executive presence, status calibration, and narrative gravity (distilled with strict truth/ethics guardrails) |
-| [writing/core-unslop.md](skills/personality/writing/core-unslop.md) | 57 | Quote/fact protection, Build-a-Writer, 1st-gen + 2nd-gen tells, lossless compression & tagline rules, self-adversarial audit |
-| [writing/agent-docs.md](skills/personality/writing/agent-docs.md) | 40 | Writing `SKILL.md` and `AGENTS.md`: context load vs. cognitive load, context pointers, progressive disclosure, leading words, no-op pruning |
-| **Design** | | |
-| [design/philosophy-and-journey.md](skills/personality/design/philosophy-and-journey.md) | 55 | Mandatory Step 1 separate subagent: inspects existing/half-baked code, asks intention-check questions, applies behavioral psychology (`SPARK x WANT x AGAIN x CAN`, SUE 4 Forces, 5-point ethics gate), writes untracked `.design-docs/` |
-| [design/core-craft.md](skills/personality/design/core-craft.md) | 40 | 4 surface modes (`Persuade`, `Operate`, `Read`, `Experience`), non-waivable CSS/access floor, OKLCH 4-layer palettes, typography, surface ladder, motion physics, anti-slop refusals |
-| [design/page-and-app-patterns.md](skills/personality/design/page-and-app-patterns.md) | 41 | Material-first slots, 3-second hero fold, 7 non-eyebrow openings, dashboard patterns, 8-state controls, and Charles Liu's 8 calm micro-interaction laws |
-| [design/qa-uat-and-details.md](skills/personality/design/qa-uat-and-details.md) | 53 | Mandatory Step 3 adversarial sidecar subagent: loops against the builder on scrollbars, resize/200% zoom, button wrapping/optical padding/hit areas, stress fixtures, console/network errors, and UAT until `PASS` |
-| [design/review-and-steer.md](skills/personality/design/review-and-steer.md) | 39 | 6-axis pre-emit critique (`P/H/E/S/R/V`), steering verbs (`bolder`, `quieter`, `distill`, `harden`, `polish`), earned delight thesis, quarter-size squint checks |
-| [design/posters-and-visuals.md](skills/personality/design/posters-and-visuals.md) | 36 | Tool decision matrix (HTML/SVG -> 2x PNG/PDF vs. image generation), 90% visual / 10% text layout craft, carousel architecture, mandatory full-res + `360px` mobile feed inspection |
+| [SKILL.md](skills/personality/SKILL.md) | 38 | Five universal rules (truth over polish, input mode, quote and prompt-injection protection, fact-based rewrites, lossless compression) plus the task router |
+| [writing/emails-and-dms.md](skills/personality/writing/emails-and-dms.md) | 38 | Cold outreach, DMs, follow-ups, and thread replies |
+| [writing/posts-and-essays.md](skills/personality/writing/posts-and-essays.md) | 38 | Pre-draft platform and format gate, fold budgets, hook psychology, and essay pacing |
+| [writing/web-and-ux-copy.md](skills/personality/writing/web-and-ux-copy.md) | 38 | Swap test, claim substantiation with `[NEED: ...]` markers, button and error microcopy, Seven Sweeps |
+| [writing/persuasion-and-rhetoric.md](skills/personality/writing/persuasion-and-rhetoric.md) | 31 | High-stakes pitches, executive presence, status calibration, and narrative pull under strict truth guardrails |
+| [writing/core-unslop.md](skills/personality/writing/core-unslop.md) | 57 | Quote protection, Build-a-Writer, first- and second-generation AI tells, lossless compression, and self-adversarial audit |
+| [writing/agent-docs.md](skills/personality/writing/agent-docs.md) | 40 | Writing `SKILL.md` and `AGENTS.md` files with progressive disclosure, context pointers, leading words, and no-op pruning |
+| [design/philosophy-and-journey.md](skills/personality/design/philosophy-and-journey.md) | 55 | Step 1 pre-code subagent: codebase inspection, intention questions, behavioral diagnosis, ethics gate, and local `.design-docs/` |
+| [design/core-craft.md](skills/personality/design/core-craft.md) | 40 | Four surface modes, CSS and accessibility floor, OKLCH palettes, type hierarchy, motion timing, and anti-slop refusals |
+| [design/page-and-app-patterns.md](skills/personality/design/page-and-app-patterns.md) | 41 | Material-first slots, hero fold rules, non-eyebrow openings, dashboards, 8-state controls, and Charles Liu's 8 calm feedback laws |
+| [design/qa-uat-and-details.md](skills/personality/design/qa-uat-and-details.md) | 53 | Step 3 adversarial sidecar subagent: scrollbars, resize and 200% zoom, button alignment and hit areas, stress fixtures, and UAT |
+| [design/review-and-steer.md](skills/personality/design/review-and-steer.md) | 39 | Six-axis pre-emit critique, steering verbs (`bolder`, `quieter`, `distill`, `harden`, `polish`), and earned delight checks |
+| [design/posters-and-visuals.md](skills/personality/design/posters-and-visuals.md) | 36 | Choosing HTML/SVG vs. image generation, poster and carousel layout rules, and full-res plus 360px mobile feed checks |
 
-## Credits & Inspirations
+## Sources and credits
 
-Ideas were distilled and re-expressed from open-source community skills and craft literature:
+I distilled and rewrote ideas from these open-source skills and references:
 
-- **Writing & Agent Docs:** `blader/humanizer`, `hardikpandya/stop-slop`, `coreyhaines31/marketingskills` (`copywriting`, `copy-editing`, `marketing-psychology`), `mattpocock/skills` (`writing-for-agents`), `softaworks/agent-toolkit` (`writing-clearly-and-concisely`), `owainlewis/agent-skills` (`compress`), and William Strunk Jr.
-- **UI Craft, Psychology & QA:** `pbakaus/impeccable`, `Nutlope/hallmark`, `Leonxlnx/taste-skill`, `vercel-labs/web-interface-guidelines`, `jakubkrehel/skills`, `rastian/behavioral-design-skills`, `anthropics/skills` (`canvas-design`, `webapp-testing`), `nicobailon/visual-explainer`, `charlie947/social-media-skills`, `ooiyeefei/ccc` (`uat-testing`), and Charles Liu's 8 calm feedback rules.
+- Writing and agent docs: `blader/humanizer`, `hardikpandya/stop-slop`, `coreyhaines31/marketingskills`, `mattpocock/skills` (`writing-for-agents`), `softaworks/agent-toolkit` (`writing-clearly-and-concisely`), `owainlewis/agent-skills` (`compress`), and William Strunk Jr.
+- UI craft, psychology, and QA: `pbakaus/impeccable`, `Nutlope/hallmark`, `Leonxlnx/taste-skill`, `vercel-labs/web-interface-guidelines`, `jakubkrehel/skills`, `rastian/behavioral-design-skills`, `anthropics/skills` (`canvas-design`, `webapp-testing`), `nicobailon/visual-explainer`, `charlie947/social-media-skills`, `ooiyeefei/ccc` (`uat-testing`), and Charles Liu's 8 calm feedback rules.
 
 ## License
 
