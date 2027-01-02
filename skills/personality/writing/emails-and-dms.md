@@ -1,6 +1,6 @@
 # Emails, Outreach, DMs & Replies
 
-Synthesized from `typing-taste`, `humanizer` (§26 wrong reader), and `stop-slop`. Load this alone for fast correspondence; add `core-unslop.md` only for heavy draft surgery.
+Synthesized from `typing-taste`, `humanizer` (§26 wrong reader), and `stop-slop`. Pair with [persuasion-and-rhetoric.md](persuasion-and-rhetoric.md) for cold outreach, pitches, proposals, and high-stakes messages; use alone only for quick routine replies, and run [core-unslop.md](core-unslop.md) as the polish pass.
 
 ## Layout & Length
 

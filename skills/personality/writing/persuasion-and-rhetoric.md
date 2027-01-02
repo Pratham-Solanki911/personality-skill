@@ -1,6 +1,6 @@
 # Persuasion, Positioning & Rhetoric
 
-Distilled from Robert Greene (*The 48 Laws of Power* & *The Art of Seduction*) for high-stakes pitches, executive communication, positioning, brand gravity, and narrative pull. Load ONLY when influence, status calibration, or narrative magnetism is the core goal.
+Distilled from Robert Greene (*The 48 Laws of Power* & *The Art of Seduction*) for pitches, outreach, social posts, positioning, executive communication, and landing pages. Pair with `emails-and-dms.md`, `posts-and-essays.md`, or `web-and-ux-copy.md` on every net-new piece meant to earn attention, status, trust, or action.
 
 > **Hard Boundary (Truth & Ethics):** Use these tactics to sharpen *real* value, framing, and presence — never to fabricate proof, fake scarcity/urgency, impersonate experience, or manipulate vulnerable readers. Every move must pass the Transparency Test and the Universal Floor in `SKILL.md`.
 
